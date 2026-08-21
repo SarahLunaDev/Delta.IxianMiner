@@ -293,13 +293,12 @@ namespace Delta
         {
             try
             {
-                JsonRpcResponse<SigningChallenge>? response = this.ApiClient.GetResponse<SigningChallenge>("/getsigningchallenge", this.ApiClientParameters).GetAwaiter().GetResult();
-                if (response != null && response.Result != null && response.Result.BlockHeight != this.currentBlockHeight)
+                SigningChallenge? signingChallenge = this.ApiClient.GetSigningChallenge(this.ApiClientParameters).GetAwaiter().GetResult();
+                if (signingChallenge != null && signingChallenge.BlockHeight != this.currentBlockHeight)
                 {
-                    this.Work = response.Result!;
+                    this.Work = signingChallenge!;
                     this.currentBlockHeight = this.Work.BlockHeight;
                 }
-
             }
             catch (HttpRequestException ex)
             {
