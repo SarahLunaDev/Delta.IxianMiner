@@ -76,6 +76,10 @@ So only the time will say, if we will see them again.
 
 If you feel like you can contribute to the project, or have questions or comments, you can get in touch with the team through Discord: (https://discord.gg/EAxUpF8G)
 
+Or you can Contribute the development of the project by donating:
+
+Ixian: 3kxjT4Y5VafA2qkGw1V1RvK2GL5dH15w2grRLrTmdteWRc1jeyTTziCToJXAgBtxe
+
 ## Pull requests
 
 If you would like to send an improvement or bugfix to this repository, but without permanently joining the team, follow these approximate steps:
