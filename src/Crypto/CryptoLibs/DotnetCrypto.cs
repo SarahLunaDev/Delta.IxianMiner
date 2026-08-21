@@ -10,7 +10,7 @@ namespace Delta.Crypto
     {
 
         [ThreadStatic]
-        private static readonly SHA3_512 Digest = SHA3_512.Create();
+        private static readonly SHA3_512? Digest = null;
 
         // Small Helper function.
         public static Boolean IsSupportedPlatform { get { return SHA3_512.IsSupported; } }
@@ -29,6 +29,11 @@ namespace Delta.Crypto
         public Byte[] SHA3_512SQ(Byte[] input, UInt32 offset = 0, UInt32 count = 0)
         {
             if (count == 0) count = (UInt32)input.Length - offset;
+
+            if(DotNetCrypto.Digest == null)
+            {
+                DotNetCrypto.Digest = SHA3_512.Create();
+            }
 
             Byte[] result = new Byte[64];
             result = DotnetCrypto.Digest.ComputeHash(input, (Int32)offset, (Int32)count);
