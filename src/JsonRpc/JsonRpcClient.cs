@@ -87,6 +87,22 @@ namespace Delta.JsonRpc
                 throw;
             }
         }
+        
+        public async Task<SigningChallenge?> GetSigningChallenge(Dictionary<String, String>? parameters = null)
+        {
+            if (parameters == null)
+            {
+                parameters = new Dictionary<String, String>();
+            }
+            
+            JsonRpcResponse<SigningChallenge>? response = await this.GetResponse<SigningChallenge>("/getSigningChallenge", parameters);
+            if (response != null && response.Error != null)
+            {
+                Console.WriteLine("[ApiClient]: Response Error: {0} - {0}", response.Error.Code, response.Error.Message);
+            }
+            
+            return response != null ? response.Result : null;
+        }
 
         public async Task<Boolean> SubmitSigningSolution(UInt64 blockNum, byte[] solution, Dictionary<String, String>? parameters = null)
         {
