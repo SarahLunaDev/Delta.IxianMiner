@@ -4,7 +4,7 @@
     using Delta.Crypto;
     using Delta.JsonRpc;
 
-    class Miner
+    class Program
     {
 
         public static bool noStart = false;
@@ -17,6 +17,8 @@
             Console.WriteLine("Delta Miner v{0}", MinerConfig.version);
             Console.WriteLine();
 
+
+            string engineId = "auto";
             string arguments = "";
             for (int i = 0; i < args.Length; i++)
             {
@@ -29,9 +31,12 @@
                             Console.WriteLine("[Miner]:  --host <rpcHost>              The Node or Pool Address ( http://localhost:8081 )");
                             Console.WriteLine("[Miner]:  --user <rpcUser>              ");
                             Console.WriteLine("[Miner]:  --pass <rpcpass>              ");
-                            Console.WriteLine("[Miner]:  --wallet <walletAddress>      Your Ixian Wallet Address, Not Used on Direct Node Mining");
-                            Console.WriteLine("[Miner]:  --worker <workerName>         Worker Name, something like: rig-01, Not Used on Direct Node Mining");
-                            Console.WriteLine("[Miner]:  --threads <cpuThreads>        On how many CPU Core's the miner should use. 0 for Auto Dectect, Default: 0");
+                            Console.WriteLine("[Miner]:  --wallet <walletAddress>      Your Ixian Wallet Address.                       Not Used on Direct Node Mining");
+                            Console.WriteLine("[Miner]:  --worker <workerName>         Worker Name, something like: rig-01.             Not Used on Direct Node Mining");
+                            Console.WriteLine("[Miner]:  --threads <cpuThreads>        On how many CPU Core's the miner should use.     0 for Auto Dectect, Default: 0");
+                            Console.WriteLine("[Miner]:  --engine <hashEngine>         Wich Hash Engine to use.                         auto for automatic selection");
+                            Console.WriteLine("[Miner]:                                 bouncycastle for the BouncyCastle engine    ");
+                            Console.WriteLine("[Miner]:                                 dotnet for the dotnet engine                ");
                             Console.WriteLine("[Miner]:");
                             Console.WriteLine("[Miner]: Mining on 2 CPU Core's on a Local Setup IxianDLT without API User and Password running on default Port 8081:");
                             Console.WriteLine("[Miner]:  Delta.IxianMiner.exe --host http://localhost:8081 --threads 2");
@@ -129,6 +134,19 @@
                             }
                         }
                         break;
+                    case "--hash":
+                        {
+                            if (args.Length < i + 1)
+                            {
+                                Console.WriteLine("[Miner]: Can't get engine argument. --engine <hashEngine>");
+                            }
+                            else
+                            {
+                                i++;
+                                engineId = args[i];
+                            }
+                        }
+                        break;
                     default:
                         {
                             arguments += (i != 0 ? " " : "") + args[i];
@@ -140,17 +158,9 @@
             if (!noStart)
             {
 
-                if (DotnetCrypto.IsSupportedPlatform)
-                {
-                    Console.WriteLine("[Miner]: Hash Engine: DotNet SHA3-512 FIPS-202");
-                    CryptoManager.InitCryptoLibrary(new DotnetCrypto());
-                }
-                else
-                {
-                    Console.WriteLine("[Miner]: Hash Engine: BouncyCastle SHA3-512 FIPS-202");
-                }
-
                 JsonRpcClient apiClient = new JsonRpcClient(MinerConfig.RpcHost, MinerConfig.RpcUser, MinerConfig.RpcPass);
+
+                SelectHashEngine(engineId);
 
                 PoCWMiner miner = new PoCWMiner(apiClient);
 
@@ -190,6 +200,37 @@
             }
         }
 
+
+        private static void SelectHashEngine(string engineId)
+        {
+            
+            Console.WriteLine("[Miner]: Hash Engine: {0}", engineId);
+            switch (engineId)
+                {
+
+                    case "auto":
+                        {
+                            Console.WriteLine("[Miner]: Hash Engine: {0}", "auto");
+                            SelectHashEngine(Dotnet.IsSupportedPlatform ? Dotnet.Id : BouncyCastle.Id);
+                        }
+                        break;
+                    
+                    case Dotnet.Id:
+                        {
+                            Console.WriteLine("[Miner]: Hash Engine: {0}", Dotnet.Name);
+                            CryptoManager.InitCryptoLibrary(new Dotnet());
+                        }
+                        break;
+
+                    default:
+                    case BouncyCastle.Id:
+                        {
+                            Console.WriteLine("[Miner]: Hash Engine: {0}", BouncyCastle.Name);
+                            CryptoManager.InitCryptoLibrary(new BouncyCastle());
+                        }
+                        break;
+                }
+        }
     }
 
 }
