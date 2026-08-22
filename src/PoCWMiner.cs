@@ -233,7 +233,7 @@ namespace Delta
             this.IncreaseNonce(challengeWithNonce, nonceLength);
             this.IncreaseHashRate();//hashesPerSecond++;
 
-            byte[] hash = CryptoManager.Library.SHA3_512SQ(challengeWithNonce);
+            byte[] hash = CryptoManager.SHA3_512SQ(challengeWithNonce);
             var status = this.ProcessSolution(hash, challenge, startNonce, nonce, challengeWithNonce, nonceLength, activeSolvingDifficulty, blockHeight);
 
             if (status.difficulty > activeSolvingDifficulty)
