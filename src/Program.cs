@@ -134,7 +134,7 @@
                             }
                         }
                         break;
-                    case "--hash":
+                    case "--engine":
                         {
                             if (args.Length < i + 1)
                             {
