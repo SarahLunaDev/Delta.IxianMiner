@@ -6,8 +6,12 @@ namespace Delta.Crypto
     using System.Security.Cryptography;
 
     //Sometimes not Supported use DotnetCrypto.IsSupportedPlatform
-    class DotnetCrypto : ICryptoLib
+    class Dotnet : ICryptoLib
     {
+
+        public const String Id = "dotnet";
+
+        public const String Name = "DotNet SHA3-512 FIPS-202";
 
         [ThreadStatic]
         private static SHA3_512? Digest = null;
@@ -30,14 +34,14 @@ namespace Delta.Crypto
         {
             if (count == 0) count = (UInt32)input.Length - offset;
 
-            if(DotnetCrypto.Digest == null)
+            if(Dotnet.Digest == null)
             {
-                DotnetCrypto.Digest = SHA3_512.Create();
+                Dotnet.Digest = SHA3_512.Create();
             }
 
             Byte[] result = new Byte[64];
-            result = DotnetCrypto.Digest.ComputeHash(input, (Int32)offset, (Int32)count);
-            result = DotnetCrypto.Digest.ComputeHash(result, 0, result.Length);
+            result = Dotnet.Digest.ComputeHash(input, (Int32)offset, (Int32)count);
+            result = Dotnet.Digest.ComputeHash(result, 0, result.Length);
 
             return result;
         }

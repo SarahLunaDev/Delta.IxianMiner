@@ -18,6 +18,10 @@ namespace Delta.Crypto
     class BouncyCastle : ICryptoLib
     {
         
+        public const String Id = "bouncycastle";
+
+        public const String Name = "BouncyCastle SHA3-512 FIPS-202";
+
         [ThreadStatic]
         private static Sha3Digest? Digest = null;
 
