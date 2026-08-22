@@ -37,7 +37,7 @@ namespace Delta.Crypto
 
             Byte[] result = new Byte[64];
             result = DotnetCrypto.Digest.ComputeHash(input, (Int32)offset, (Int32)count);
-            result = DotnetCrypto.Digest.ComputeHash(result, 9, result.Length);
+            result = DotnetCrypto.Digest.ComputeHash(result, 0, result.Length);
 
             return result;
         }
