@@ -17,47 +17,85 @@ With the Release of IxianDLT v0.9.8 The Ixian Team Introduced the expiration of 
 With the Relase of IxianDLT v0.9.8b, 2 new API eEndpoints were added /getSigningChallenge and /submitSigningSolution.
 
 ## How to Start Mining
-Download and install the latest DotNet Net 10.0 Runtime release. 
-Download the Latest Binarys from this repository.
 
-\*Note: At the time of writing, there are no Compatible Mining Pools out there, so you will need a full synced and running master node.
-Due to Ixian Consens 
+> ⚠️ **Note:**  At the time of writing, there are no Compatible Mining Pools out there, so you will need a full synced and running master node.
 
+Download the latest binary's for your Operating System here: https://github.com/SarahLunaDev/Delta.IxianMiner/releases
 
 ### Windows
-Right-click the run.bat file in the IxianMiner directory and choose Edit. In the notepad window, modify YOUR_ADDRESS with your Ixian wallet address and WORKER_NAME with a name for your mining rig. Then choose File -> Save and close the window. Double-click on the run.bat file to start mining to your wallet address.
+
+Right-click the start.bat file in the IxianMiner directory and choose Edit. In the notepad window, modify YOUR_ADDRESS with your Ixian wallet address and WORKER_NAME with a name for your mining rig. Then choose File -> Save and close the window. Double-click on the start.bat file to start mining to your wallet address.
 
 or
 
-Open a terminal in the IxianMiner directory and type
+Open a terminal in the Delta.IxianMiner directory and type
 ```
-Delta.IxianMiner.exe --help
+./Delta.IxianMiner.exe --help
 ```
-to find out how to configure and run the IxianMiner.
+to find out how to configure and run Delta IxianMiner.
 
 ### Linux
-Open the run.sh file with a Text Editor. And, modify YOUR_ADDRESS with your Ixian wallet address and WORKER_NAME with a name for your mining rig. Then choose File -> Save and close the window. Double-click on the run.sh file to start mining to your wallet address.
+Open the start.sh file with a Text Editor. And, modify YOUR_ADDRESS with your Ixian wallet address and WORKER_NAME with a name for your mining rig. Then choose File -> Save and close the window. Double-click on the start.sh file to start mining to your wallet address.
 
+you have to give execution permission t the start.sh
+Open a terminal in the Delta.IxianMiner Directory and type
+```
+chmod +x ./start.sh
+chmod +x Delta.IxianMiner
+```
 or
 
 Open a terminal in the IxianMiner directory and type
 ```
-dotnet Delta.IxianMiner.exe --help
+./Delta.IxianMiner --help
 ```
 to find out how to configure and run the Delta IxianMiner.
 
 ## Building
 
 ### Windows / Linux / Other Platforms
-You need to install the at least the DotNet 10.0 Framework. [DotNet 10.0](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+You need to install at least the DotNet 10.0 Framework. [DotNet 10.0](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 
-The BouncyCastle.Cryptograhpy NuGetPackage are downloaded automatically during the build process.
+The BouncyCastle.Cryptograhpy NuGet Package are downloaded automatically during the build process.
 
-Next you'll need to build the Miner. You can do this by typing the following commands in the terminal:
+Next you'll need to build the Miner. 
+
+#### Windows x64
+You can do this by typing the following commands in the terminal:
 ```
-dotnet build -c Release
+dotnet build -r win-x64 -c Release --self-contained
 ```
-The IxianMiner will be compiled and placed in the bin/Release/net10.0/ folder.
+The IxianMiner will be compiled and placed in the bin/Release/net10.0/win-x64/ folder.
+
+#### Windows ARM64
+You can do this by typing the following commands in the terminal:
+```
+dotnet build -r win-arm64 -c Release --self-contained
+```
+The IxianMiner will be compiled and placed in the bin/Release/net10.0/win-arm64/ folder.
+
+#### Linux x64
+You can do this by typing the following commands in the terminal:
+```
+dotnet build -r linux-x64 -c Release --self-contained
+```
+The IxianMiner will be compiled and placed in the bin/Release/net10.0/linux-x64/ folder.
+
+#### Linux ARM64
+You can do this by typing the following commands in the terminal:
+```
+dotnet build -r linux-arm64 -c Release --self-contained
+```
+The IxianMiner will be compiled and placed in the bin/Release/net10.0/linux-arm64/ folder.
+
+#### HiveOS [WIP]
+You can do this by typing the following commands in the terminal:
+```
+dotnet publish -r linux-x64 -c Release --self-contained -p:HiveOS=true
+```
+The IxianMiner will be compiled and placed in the bin/Release/net10.0/linux-x64-hiveos/ folder.
+
+
 
 ## Is it normal that the Miner is not always mining?
 Yes! This has nothing todo with the Miner it self, That's a Network mechanic to Fairly Distrubute the Work over the Ixian Nodes. 
