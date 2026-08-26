@@ -1,0 +1,110 @@
+name: Publish releases
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish ${{ matrix.package_name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            package_name: win-x64
+            archive: zip
+            hiveos: false
+          - rid: win-arm64
+            package_name: win-arm64
+            archive: zip
+            hiveos: false
+          - rid: linux-x64
+            package_name: linux-x64
+            archive: tar.gz
+            hiveos: false
+          - rid: linux-arm64
+            package_name: linux-arm64
+            archive: tar.gz
+            hiveos: false
+          - rid: linux-x64
+            package_name: linux-x64-hiveos
+            archive: tar.gz
+            hiveos: true
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish ${{ matrix.rid }}
+        shell: bash
+        env:
+          RID: ${{ matrix.rid }}
+          PACKAGE_NAME: ${{ matrix.package_name }}
+          HIVEOS: ${{ matrix.hiveos }}
+        run: |
+          if [ "$HIVEOS" = "true" ]; then
+            dotnet publish -r "$RID" -c Release --self-contained -p:HiveOS=true
+            echo "PUBLISH_DIR=bin/Release/net10.0/linux-x64-hiveos/publish" >> "$GITHUB_ENV"
+          else
+            dotnet publish Delta.IxianMiner.csproj --configuration Release --runtime "$RID" --self-contained true --output "publish/$PACKAGE_NAME"
+            echo "PUBLISH_DIR=publish/$PACKAGE_NAME" >> "$GITHUB_ENV"
+          fi
+
+      - name: Set Linux executable permissions
+        if: startsWith(matrix.rid, 'linux')
+        shell: bash
+        run: |
+          chmod +x "$PUBLISH_DIR/Delta.IxianMiner"
+          find "$PUBLISH_DIR" -type f -name '*.sh' -exec chmod +x {} +
+
+      - name: Create archive
+        shell: bash
+        env:
+          RID: ${{ matrix.rid }}
+          PACKAGE_NAME: ${{ matrix.package_name }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          mkdir -p dist
+          if [ "$ARCHIVE" = "zip" ]; then
+            (cd "$PUBLISH_DIR" && zip -r "$GITHUB_WORKSPACE/dist/Delta.IxianMiner-$PACKAGE_NAME.zip" .)
+          else
+            tar -czf "$GITHUB_WORKSPACE/dist/Delta.IxianMiner-$PACKAGE_NAME.tar.gz" -C "$PUBLISH_DIR" .
+          fi
+
+      - name: Upload archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Delta.IxianMiner-${{ matrix.package_name }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download archives
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: Delta.IxianMiner-*
+          merge-multiple: true
+
+      - name: Create release and attach archives
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
