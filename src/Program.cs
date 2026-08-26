@@ -7,20 +7,20 @@
     class Program
     {
 
-        public static bool noStart = false;
+        public static Boolean noStart = false;
 
-        public static bool forceShutdown = false;
+        public static Boolean forceShutdown = false;
 
-        public static void Main(string[] args)
+        public static void Main(String[] args)
         {
 
             Console.WriteLine("Delta Miner v{0}", MinerConfig.version);
             Console.WriteLine();
 
 
-            string engineId = "auto";
-            string arguments = "";
-            for (int i = 0; i < args.Length; i++)
+            String engineId = "auto";
+            String arguments = "";
+            for (Int32 i = 0; i < args.Length; i++)
             {
                 switch (args[i])
                 {
@@ -165,7 +165,7 @@
                 PoCWMiner miner = new PoCWMiner(apiClient);
 
                 Console.WriteLine("[Miner]: Press Escape, Enter or Ctrl-C to stop the miner");
-                Console.CancelKeyPress += delegate (object? sender, ConsoleCancelEventArgs e)
+                Console.CancelKeyPress += delegate (Object? sender, ConsoleCancelEventArgs e)
                 {
                     if (forceShutdown)
                     {
@@ -200,36 +200,32 @@
             }
         }
 
-
-        private static void SelectHashEngine(string engineId)
+        private static void SelectHashEngine(String engineId)
         {
-            
-            Console.WriteLine("[Miner]: Hash Engine: {0}", engineId);
             switch (engineId)
-                {
+            {
 
-                    case "auto":
-                        {
-                            Console.WriteLine("[Miner]: Hash Engine: {0}", "auto");
-                            SelectHashEngine(Dotnet.IsSupportedPlatform ? Dotnet.Id : BouncyCastle.Id);
-                        }
-                        break;
-                    
-                    case Dotnet.Id:
-                        {
-                            Console.WriteLine("[Miner]: Hash Engine: {0}", Dotnet.Name);
-                            CryptoManager.InitCryptoLibrary(new Dotnet());
-                        }
-                        break;
+                case "auto":
+                    {
+                        SelectHashEngine(Dotnet.IsSupportedPlatform ? Dotnet.Id : BouncyCastle.Id);
+                    }
+                    break;
 
-                    default:
-                    case BouncyCastle.Id:
-                        {
-                            Console.WriteLine("[Miner]: Hash Engine: {0}", BouncyCastle.Name);
-                            CryptoManager.InitCryptoLibrary(new BouncyCastle());
-                        }
-                        break;
-                }
+                case Dotnet.Id:
+                    {
+                        Console.WriteLine("[Miner]: Hash Engine: {0}", Dotnet.Name);
+                        CryptoManager.InitCryptoLibrary(new Dotnet());
+                    }
+                    break;
+
+                default:
+                case BouncyCastle.Id:
+                    {
+                        Console.WriteLine("[Miner]: Hash Engine: {0}", BouncyCastle.Name);
+                        CryptoManager.InitCryptoLibrary(new BouncyCastle());
+                    }
+                    break;
+            }
         }
     }
 
