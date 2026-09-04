@@ -56,10 +56,10 @@ jobs:
           HIVEOS: ${{ matrix.hiveos }}
         run: |
           if [ "$HIVEOS" = "true" ]; then
-            dotnet publish -r "$RID" -c Release --self-contained -p:HiveOS=true
+            dotnet publish -r "$RID" -c Release --self-contained -p:PublishSingleFile=true -p:HiveOS=true
             echo "PUBLISH_DIR=bin/Release/net10.0/linux-x64-hiveos/publish" >> "$GITHUB_ENV"
           else
-            dotnet publish Delta.IxianMiner.csproj --configuration Release --runtime "$RID" --self-contained true --output "publish/$PACKAGE_NAME"
+            dotnet publish Delta.IxianMiner.csproj --configuration Release --runtime "$RID" --self-contained true -p:PublishSingleFile=true --output "publish/$PACKAGE_NAME"
             echo "PUBLISH_DIR=publish/$PACKAGE_NAME" >> "$GITHUB_ENV"
           fi
 
