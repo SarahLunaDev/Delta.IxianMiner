@@ -47,7 +47,7 @@
 
   <Target Name="GenerateHiveOSManifest" AfterTargets="Publish" Condition="$(RuntimeIdentifier.StartsWith('linux-x64')) And '$(HiveOS)' == 'true'">
     <PropertyGroup>
-      <ManifestPath>$(PublishDir)h_manifest.conf</ManifestPath>
+      <ManifestPath>$(PublishDir)h-manifest.conf</ManifestPath>
       <D>$</D>
     </PropertyGroup>
 
