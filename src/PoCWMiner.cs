@@ -73,7 +73,7 @@ namespace Delta
 
             if (miningThreads == 0 || miningThreads > Environment.ProcessorCount)
             {
-                miningThreads = (uint)Environment.ProcessorCount;
+                miningThreads = (UInt32)Environment.ProcessorCount;
             }
             Console.WriteLine("[Miner]: Start Mining with {0} threads on {1} logical processors.", miningThreads, Environment.ProcessorCount);
 
