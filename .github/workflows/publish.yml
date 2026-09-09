@@ -19,23 +19,15 @@ jobs:
           - rid: win-x64
             package_name: win-x64
             archive: zip
-            hiveos: false
           - rid: win-arm64
             package_name: win-arm64
             archive: zip
-            hiveos: false
           - rid: linux-x64
             package_name: linux-x64
             archive: tar.gz
-            hiveos: false
           - rid: linux-arm64
             package_name: linux-arm64
             archive: tar.gz
-            hiveos: false
-          - rid: linux-x64
-            package_name: linux-x64-hiveos
-            archive: tar.gz
-            hiveos: true
 
     steps:
       - name: Check out source
@@ -53,15 +45,9 @@ jobs:
         env:
           RID: ${{ matrix.rid }}
           PACKAGE_NAME: ${{ matrix.package_name }}
-          HIVEOS: ${{ matrix.hiveos }}
         run: |
-          if [ "$HIVEOS" = "true" ]; then
-            dotnet publish -r "$RID" -c Release --self-contained -p:PublishSingleFile=true -p:HiveOS=true
-            echo "PUBLISH_DIR=bin/Release/net10.0/linux-x64-hiveos/publish" >> "$GITHUB_ENV"
-          else
-            dotnet publish Delta.IxianMiner.csproj --configuration Release --runtime "$RID" --self-contained true -p:PublishSingleFile=true --output "publish/$PACKAGE_NAME"
-            echo "PUBLISH_DIR=publish/$PACKAGE_NAME" >> "$GITHUB_ENV"
-          fi
+          dotnet publish Delta.IxianMiner.csproj --configuration Release --runtime "$RID" --self-contained true -p:PublishSingleFile=true --output "publish/$PACKAGE_NAME"
+           echo "PUBLISH_DIR=publish/$PACKAGE_NAME" >> "$GITHUB_ENV"
 
       - name: Set Linux executable permissions
         if: startsWith(matrix.rid, 'linux')
