@@ -40,6 +40,9 @@ namespace Delta.JsonRpc
         /// <returns>A byte array containing the serialized JSON data.</returns>
         Byte[] GetJsonBuffer(Encoding? encoding = null, JsonSerializerContext? context = null);
         
+
+        String ParametersToQueryString(Boolean urlEncode = true);
+        
     }
 
 }

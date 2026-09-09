@@ -1,6 +1,7 @@
-
 namespace Delta.Utils
 {
+
+    using System.Collections.Specialized;
 
     public static class DictionaryUtils
     {
@@ -20,6 +21,21 @@ namespace Delta.Utils
             {
                 dictionary.Add(key, value);
             }
+        }
+
+        public static IReadOnlyDictionary<String, String> ToReadOnlyDictionary(this NameValueCollection headers)
+        {
+            var result = new Dictionary<String, String>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (String? key in headers.AllKeys)
+            {
+                if (String.IsNullOrWhiteSpace(key))
+                    continue;
+
+                result[key] = headers[key] ?? String.Empty;
+            }
+
+            return result;
         }
 
     }

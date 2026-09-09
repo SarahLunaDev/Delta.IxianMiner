@@ -2,6 +2,8 @@ namespace Delta.JsonRpc
 {
 
     using System;
+    using System.Net;
+
     using System.Text;
     using System.Text.Json;
     using System.Text.Json.Serialization;
@@ -142,7 +144,22 @@ namespace Delta.JsonRpc
             // 3. Fallback: UTF-8 Pfad mit Reflection
             return JsonSerializer.SerializeToUtf8Bytes(this);
         }
-        
+
+        public String ParametersToQueryString(Boolean urlEncode = true)
+        {
+            String result = "";
+            if(this.Parameters != null && this.Parameters.Count > 0)
+            {
+                Int32 i = 0;
+                foreach(String key in this.Parameters.Keys)
+                {
+                    result += ((i != 0) ? "&" : "") + key + "=" + WebUtility.UrlEncode(this.Parameters[key]);
+                    i++;
+                }
+            }
+            return result;
+        }
+
     }
 
 }

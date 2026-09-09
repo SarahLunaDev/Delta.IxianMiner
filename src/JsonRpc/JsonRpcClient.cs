@@ -43,7 +43,6 @@ namespace Delta.JsonRpc
             return this.HttpClient;
         }
 
-        //TODO: Umschreiben so das es Exceptions ausgibt. wenn z.b 401 oder so
         public async Task<JsonRpcResponse<TResult>?> GetResponse<TResult>(string uri, Dictionary<String, String>? parameters = null)
         {
             try
@@ -118,7 +117,7 @@ namespace Delta.JsonRpc
             {
                 Console.WriteLine("[ApiClient]: Response Error: {0} - {0}", response.Error.Code, response.Error.Message);
             }
-            return (response != null && response.Result == true && response.Error == null);
+            return response != null && response.Result == true && response.Error == null;
         }
 
     }
