@@ -263,14 +263,19 @@ namespace Delta
             }
 
             // Changed and iterated Nonce
-            byte[] nonceCopy = GC.AllocateUninitializedArray<byte>(nonceLen);
+            Byte[] nonceCopy = GC.AllocateUninitializedArray<Byte>(nonceLen);
             challengeWithNonce.AsSpan(challengeWithNonce.Length - nonceLen).CopyTo(nonceCopy);
+
+            if(hashDifficulty < solvingDifficulty) return (hashDifficulty, null);
 
             this.toalFoundShares++;
             // Wir sollten diesen part durch eine Warteschlange lösen, um den mining process vom submit process zu trennen (Bessere hashRate)
             {
-                bool result = this.ApiClient.SubmitSigningSolution(challengeBlockNum, nonceCopy, this.ApiClientParameters).GetAwaiter().GetResult();
-                if (result) acceptedShares++;
+                Boolean result = this.ApiClient.SubmitSigningSolution(challengeBlockNum, nonceCopy, this.ApiClientParameters).GetAwaiter().GetResult();
+                if (result) {
+                    acceptedShares++;
+                    solvingDifficulty = hashDifficulty;
+                }
                 else
                 {
                     redjectedShares++;
@@ -298,6 +303,7 @@ namespace Delta
                 {
                     this.Work = signingChallenge!;
                     this.currentBlockHeight = this.Work.BlockHeight;
+                    this.solvingDifficulty = 0;
                 }
             }
             catch (HttpRequestException ex)

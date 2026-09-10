@@ -2,15 +2,11 @@
 namespace Delta.JsonRpc
 {
 
-    using System.Net;
     using System.Net.Http.Headers;
     using System.Text;
-    using System.Text.Json.Serialization;
 
-    using Delta.JsonRpc;
     using Delta.JsonRpc.Ixian;
     using Delta.Utils;
-
 
     public class JsonRpcClient
     {
@@ -23,7 +19,7 @@ namespace Delta.JsonRpc
 
         public String? Password { get; private set; } = null;
 
-        public JsonRpcClient(string apiEndPoint, String? username = null, String? password = null)
+        public JsonRpcClient(String apiEndPoint, String? username = null, String? password = null)
         {
             this.ApiEndPoint = apiEndPoint;
             this.Username = username;
@@ -43,79 +39,63 @@ namespace Delta.JsonRpc
             return this.HttpClient;
         }
 
-        public async Task<JsonRpcResponse<TResult>?> GetResponse<TResult>(string uri, Dictionary<String, String>? parameters = null)
+        public async Task<JsonRpcResponse<TResult>?> GetResponse<TResult>(IJsonRpcRequest request)
         {
             try
             {
-                String url = this.ApiEndPoint + uri;
-                if (parameters != null && parameters.Count > 0)
-                {
-                    url += "?";
-                    Int16 i = 0;
-                    foreach (String key in parameters.Keys)
-                    {
-                        if (i > 0) url += "&";
-                        url += key + "=" + WebUtility.UrlEncode(parameters[key].ToString());
-                        i++;
-                    }
-                }
-                
                 JsonRpcResponse<TResult>? jsonRpcResponse = null;
                 try
                 {
+                    String url = this.ApiEndPoint + "/" + request.Method + (request.Parameters != null && request.Parameters.Count > 0 ? "?" + request.ParametersToQueryString() : "");
                     jsonRpcResponse = JsonRpcResponse<TResult>.GetFromStream(await this.GetHttpClient().GetStreamAsync(url));
                     if (jsonRpcResponse != null && jsonRpcResponse.Error != null)
                     {
-                        Console.WriteLine("[ApiClient]: Response With Error");
-                        Console.WriteLine("[ApiClient]: {0} - {1}", jsonRpcResponse.Error.Code, jsonRpcResponse.Error.Message);
+                        Console.WriteLine("[JsonRpcClient]: Response With Error");
+                        Console.WriteLine("[JsonRpcClient]: {0} - {1}", jsonRpcResponse.Error.Code, jsonRpcResponse.Error.Message);
                     }
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("[ApiClient]: Exception while parsing. {0}", ex);
+                    Console.WriteLine("[JsonRpcClient]: Exception while parsing. {0}", ex);
                 }
                 return jsonRpcResponse;
             }
             catch (HttpRequestException)
             {
+                //TODO
                 throw;
             }
             catch (Exception ex)
             {
-                Console.WriteLine("[ApiClient]: Exception: {0}", ex);
+                Console.WriteLine("[JsonRpcClient]: Exception: {0}", ex);
                 throw;
             }
         }
         
         public async Task<SigningChallenge?> GetSigningChallenge(Dictionary<String, String>? parameters = null)
         {
-            if (parameters == null)
-            {
-                parameters = new Dictionary<String, String>();
-            }
+            if (parameters == null) parameters = new Dictionary<String, String>();
             
-            JsonRpcResponse<SigningChallenge>? response = await this.GetResponse<SigningChallenge>("/getSigningChallenge", parameters);
+            JsonRpcResponse<SigningChallenge>? response = await this.GetResponse<SigningChallenge>(new JsonRpcRequest("getSigningChallenge", parameters));
             if (response != null && response.Error != null)
             {
-                Console.WriteLine("[ApiClient]: Response Error: {0} - {0}", response.Error.Code, response.Error.Message);
+                Console.WriteLine("[JsonRpcClient]: Response Error: {0} - {0}", response.Error.Code, response.Error.Message);
             }
             
             return response != null ? response.Result : null;
         }
 
-        public async Task<Boolean> SubmitSigningSolution(UInt64 blockNum, byte[] solution, Dictionary<String, String>? parameters = null)
+        public async Task<Boolean> SubmitSigningSolution(UInt64 blockNum, Byte[] solution, Dictionary<String, String>? parameters = null)
         {
-            if (parameters == null)
-            {
-                parameters = new Dictionary<String, String>();
-            }
+            if (parameters == null) parameters = new Dictionary<String, String>();
+
             parameters.AddOrUpdate("blockHeight", blockNum.ToString());
             parameters.AddOrUpdate("solution", Convert.ToBase64String(solution));
             
-            JsonRpcResponse<Boolean?>? response = await this.GetResponse<Boolean?>("/submitsigningsolution", parameters);
+            JsonRpcResponse<Boolean?>? response = await this.GetResponse<Boolean?>(new JsonRpcRequest("submitsigningsolution", parameters));
             if (response != null && response.Error != null)
             {
-                Console.WriteLine("[ApiClient]: Response Error: {0} - {0}", response.Error.Code, response.Error.Message);
+                Console.WriteLine("[JsonRpcClient]: Response Error: {0} - {0}", response.Error.Code, response.Error.Message);
             }
             return response != null && response.Result == true && response.Error == null;
         }
