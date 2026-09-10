@@ -88,14 +88,6 @@ dotnet build -r linux-arm64 -c Release --self-contained
 ```
 The IxianMiner will be compiled and placed in the bin/Release/net10.0/linux-arm64/ folder.
 
-#### HiveOS [WIP]
-You can do this by typing the following commands in the terminal:
-```
-dotnet publish -r linux-x64 -c Release --self-contained -p:HiveOS=true
-```
-The IxianMiner will be compiled and placed in the bin/Release/net10.0/linux-x64-hiveos/ folder.
-
-
 
 ## Is it normal that the Miner is not always mining?
 Yes! This has nothing todo with the Miner it self, That's a Network mechanic to Fairly Distrubute the Work over the Ixian Nodes. 
