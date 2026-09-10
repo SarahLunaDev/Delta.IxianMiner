@@ -112,11 +112,7 @@ So only the time will say, if we will see them again.
 
 ## Get in touch / Contributing
 
-If you feel like you can contribute to the project, or have questions or comments, you can get in touch with the team through Discord: (https://discord.gg/EAxUpF8G)
-
-Or you can Contribute the development of the project by donating:
-
-Ixian: 3kxjT4Y5VafA2qkGw1V1RvK2GL5dH15w2grRLrTmdteWRc1jeyTTziCToJXAgBtxe
+If you feel like you can contribute to the project.
 
 ## Pull requests
 
